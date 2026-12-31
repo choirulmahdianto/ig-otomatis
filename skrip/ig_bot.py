@@ -20,7 +20,7 @@ AKAR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 sys.path.insert(0, os.path.join(AKAR, "skrip"))
 import kartu  # noqa: E402
 
-FEED = os.environ.get("FEED_URL", "https://www.informasiserangga.com/feeds/posts/default?alt=json&max-results=15")
+FEED = os.environ.get("FEED_URL", "https://www.informasiserangga.com/feeds/posts/default?alt=json&orderby=published&max-results=15")
 STATUS = os.path.join(AKAR, "data", "status.json")
 ANTREAN = os.path.join(AKAR, "antrean")
 VERSI = os.environ.get("IG_API_VERSION", "v22.0")
