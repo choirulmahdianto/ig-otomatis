@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       perintah:
-        description: "cek = cek feed, siapkan = siapkan satu postingan (isi id), terbitkan = unggah satu postingan (isi id)"
+        description: "cek = cek feed, siapkan = siapkan satu postingan (isi id), terbitkan = unggah satu postingan (isi id), periksa = cek token tanpa memposting"
         type: choice
-        options: [cek, siapkan, terbitkan]
+        options: [cek, siapkan, terbitkan, periksa]
         default: cek
       id_postingan:
         description: "Id postingan Blogger (angka panjang), untuk siapkan/terbitkan"
@@ -32,7 +32,7 @@ jobs:
   cek:
     if: >-
       (github.event_name == 'schedule' && github.event.schedule == '17 * * * *') ||
-      (github.event_name == 'workflow_dispatch' && inputs.perintah != 'terbitkan')
+      (github.event_name == 'workflow_dispatch' && inputs.perintah != 'terbitkan' && inputs.perintah != 'periksa')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -138,6 +138,20 @@ jobs:
             gh issue comment ${{ github.event.issue.number }} --body "Sudah terbit: ${{ steps.unggah.outputs.permalink }}"
             gh issue close ${{ github.event.issue.number }}
           fi
+
+  periksa:
+    if: github.event_name == 'workflow_dispatch' && inputs.perintah == 'periksa'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install "pillow>=10"
+      - name: Cek token Instagram (tanpa memposting)
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python skrip/ig_bot.py periksa
 
   token:
     if: github.event_name == 'schedule' && github.event.schedule == '40 1 * * 1'

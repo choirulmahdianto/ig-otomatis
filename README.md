@@ -22,7 +22,7 @@ Postingan yang sudah ada sebelum jalan pertama dicatat sebagai "lama" dan tidak 
 2. Di Meta for Developers, buat aplikasi untuk Instagram (Instagram API dengan Instagram Login), tambahkan
    akun @informasiserangga, lalu buat token dengan izin `instagram_business_basic` dan
    `instagram_business_content_publish`. Catat token panjang (60 hari) dan Instagram user ID.
-3. Di repo ini: Settings > Secrets and variables > Actions, isi rahasia `IG_TOKEN` dan `IG_USER_ID`.
+3. Di repo ini: Settings > Secrets and variables > Actions, isi rahasia `IG_TOKEN` (`IG_USER_ID` boleh dikosongkan, diambil dari token). Lalu Run workflow perintah `periksa` untuk cek token tanpa memposting.
 4. Agar token diperbarui sendiri tiap Senin, isi juga rahasia `GH_PAT`: fine-grained token GitHub untuk repo
    ini saja dengan izin Secrets: Read and write. Tanpa `GH_PAT`, token habis setelah 60 hari.
 5. Actions > Instagram > Run workflow (perintah `cek`) sekali untuk mencatat postingan lama.

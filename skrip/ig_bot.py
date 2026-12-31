@@ -4,11 +4,12 @@ Perintah:
   cek                 baca feed Blogger, siapkan slide + caption untuk postingan baru (antrean/<id>/)
   terbitkan <id>      unggah antrean/<id>/ ke Instagram sebagai carousel (atau foto tunggal)
   segarkan-token      minta token Instagram baru (ditulis ke berkas yang diberikan IG_TOKEN_OUT)
+  periksa             cek token tanpa memposting: nama akun, jenis akun, sisa kuota unggah
 
 Lingkungan:
   FEED_URL            default feed JSON Blogger informasiserangga.com
   IG_TOKEN            token Instagram (rahasia repo)
-  IG_USER_ID          id akun Instagram (rahasia repo)
+  IG_USER_ID          id akun Instagram (rahasia repo, boleh kosong: diambil dari token)
   IG_API_VERSION      default v22.0
   GITHUB_REPOSITORY   diisi otomatis oleh GitHub Actions (untuk alamat gambar publik)
   CABANG              cabang tempat gambar disimpan, default main
@@ -204,6 +205,24 @@ def api_get(jalur, **param):
     return ambil_json(f"https://graph.instagram.com/{VERSI}/{jalur}?" + urllib.parse.urlencode(param))
 
 
+def id_pengguna():
+    uid = os.environ.get("IG_USER_ID", "").strip()
+    if uid:
+        return uid
+    return str(api_get("me", fields="user_id,username")["user_id"])
+
+
+def cmd_periksa():
+    me = api_get("me", fields="user_id,username,account_type")
+    print(f"Token berlaku untuk @{me.get('username')} (jenis akun: {me.get('account_type', '?')}).")
+    uid = os.environ.get("IG_USER_ID", "").strip() or str(me["user_id"])
+    try:
+        kuota = api_get(f"{uid}/content_publishing_limit", fields="quota_usage,config")
+        print(f"Kuota unggah 24 jam: {json.dumps(kuota.get('data', kuota))}")
+    except SystemExit as err:
+        print(f"Kuota unggah tidak terbaca: {err}")
+
+
 def tunggu_siap(cid, batas=30):
     for _ in range(batas):
         st = api_get(cid, fields="status_code,status").get("status_code")
@@ -226,7 +245,7 @@ def cmd_terbitkan(pid):
     repo, cabang = os.environ["GITHUB_REPOSITORY"], os.environ.get("CABANG", "main")
     alamat = [f"https://raw.githubusercontent.com/{repo}/{cabang}/antrean/{pid}/slide-{i}.jpg"
               for i in range(1, data["jumlah_slide"] + 1)]
-    uid = os.environ["IG_USER_ID"]
+    uid = id_pengguna()
     if len(alamat) == 1:
         cid = api(f"{uid}/media", image_url=alamat[0], caption=cap)["id"]
     else:
@@ -267,6 +286,8 @@ if __name__ == "__main__":
         cmd_siapkan(sys.argv[2])
     elif perintah == "terbitkan":
         cmd_terbitkan(sys.argv[2])
+    elif perintah == "periksa":
+        cmd_periksa()
     elif perintah == "segarkan-token":
         cmd_segarkan_token()
     else:
