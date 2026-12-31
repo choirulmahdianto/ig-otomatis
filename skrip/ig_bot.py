@@ -1,0 +1,273 @@
+"""Bot informasiserangga.com -> Instagram.
+
+Perintah:
+  cek                 baca feed Blogger, siapkan slide + caption untuk postingan baru (antrean/<id>/)
+  terbitkan <id>      unggah antrean/<id>/ ke Instagram sebagai carousel (atau foto tunggal)
+  segarkan-token      minta token Instagram baru (ditulis ke berkas yang diberikan IG_TOKEN_OUT)
+
+Lingkungan:
+  FEED_URL            default feed JSON Blogger informasiserangga.com
+  IG_TOKEN            token Instagram (rahasia repo)
+  IG_USER_ID          id akun Instagram (rahasia repo)
+  IG_API_VERSION      default v22.0
+  GITHUB_REPOSITORY   diisi otomatis oleh GitHub Actions (untuk alamat gambar publik)
+  CABANG              cabang tempat gambar disimpan, default main
+"""
+import html, json, os, re, sys, time, urllib.parse, urllib.request
+from html.parser import HTMLParser
+
+AKAR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+sys.path.insert(0, os.path.join(AKAR, "skrip"))
+import kartu  # noqa: E402
+
+FEED = os.environ.get("FEED_URL", "https://www.informasiserangga.com/feeds/posts/default?alt=json&max-results=15")
+STATUS = os.path.join(AKAR, "data", "status.json")
+ANTREAN = os.path.join(AKAR, "antrean")
+VERSI = os.environ.get("IG_API_VERSION", "v22.0")
+TAGAR_TETAP = ["#informasiserangga", "#serangga", "#entomologi"]
+LEWATI_H2 = ("daftar pustaka", "referensi", "rujukan", "sumber")
+
+
+# ---------- membaca isi postingan ----------
+class Pengurai(HTMLParser):
+    """Ambil paragraf pertama, subjudul h2, dan daftar di bawah h2 'Ringkasan'."""
+    def __init__(self):
+        super().__init__()
+        self.paragraf, self.h2, self.ringkasan = [], [], []
+        self._tag, self._buf, self._h2_kini, self._dalam_li = None, [], "", False
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("p", "h2", "li"):
+            self._tag, self._buf = tag, []
+
+    def handle_endtag(self, tag):
+        if tag != self._tag:
+            return
+        teks = re.sub(r"\s+", " ", "".join(self._buf)).strip()
+        if tag == "p" and teks and not self.h2:
+            self.paragraf.append(teks)
+        elif tag == "h2" and teks:
+            self.h2.append(teks); self._h2_kini = teks.lower()
+        elif tag == "li" and teks and self._h2_kini.startswith("ringkasan"):
+            self.ringkasan.append(teks)
+        self._tag = None
+
+    def handle_data(self, data):
+        if self._tag:
+            self._buf.append(data)
+
+
+def kalimat_awal(teks, n=2, maks=230):
+    bagian = re.split(r"(?<=[.!?])\s+", teks)
+    out = ""
+    for k in bagian[:n]:
+        if len(out) + len(k) > maks and out:
+            break
+        out = (out + " " + k).strip()
+    return out[:maks]
+
+
+def bersih_h2(t):
+    return re.sub(r"^\d+[.)]\s*", "", t).strip()
+
+
+def dari_entri(e):
+    pid = e["id"]["$t"].split("post-")[-1]
+    judul = html.unescape(e["title"]["$t"]).strip()
+    url = next(l["href"] for l in e["link"] if l["rel"] == "alternate")
+    label = [c["term"] for c in e.get("category", [])]
+    isi_html = e.get("content", e.get("summary", {})).get("$t", "")
+    p = Pengurai(); p.feed(isi_html)
+    h2 = [bersih_h2(h) for h in p.h2
+          if not h.lower().startswith(LEWATI_H2) and not h.lower().startswith("ringkasan")]
+    if p.paragraf:
+        pembuka = kalimat_awal(p.paragraf[0])
+    else:
+        polos = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", isi_html))).strip()
+        pembuka = kalimat_awal(polos)
+    return {"id": pid, "judul": judul, "url": url, "label_semua": label,
+            "label": label[0] if label else "Artikel",
+            "terbit": e["published"]["$t"], "pembuka": pembuka,
+            "isi": h2[:6], "ringkasan": p.ringkasan[:6]}
+
+
+def tagar(labels):
+    out = []
+    for l in labels:
+        t = "#" + re.sub(r"[^0-9a-z]", "", l.lower())
+        if len(t) > 2 and t not in out:
+            out.append(t)
+    for t in TAGAR_TETAP:
+        if t not in out:
+            out.append(t)
+    return out[:10]
+
+
+def caption(p):
+    baris = [f"Artikel baru: {p['judul']}", ""]
+    if p["pembuka"]:
+        baris += [p["pembuka"], ""]
+    if len(p["isi"]) >= 2:
+        baris.append("Yang dibahas:")
+        baris += [f"{i}. {h}" for i, h in enumerate(p["isi"], 1)]
+        baris.append("")
+    baris += ["Tulisan lengkapnya ada di informasiserangga.com (tautan di bio).", "",
+              " ".join(tagar(p["label_semua"]))]
+    return "\n".join(baris)[:2150]
+
+
+# ---------- status ----------
+def muat_status():
+    if os.path.exists(STATUS):
+        return json.load(open(STATUS, encoding="utf-8"))
+    return None
+
+
+def simpan_status(s):
+    os.makedirs(os.path.dirname(STATUS), exist_ok=True)
+    json.dump(s, open(STATUS, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def ambil_json(url, data=None, metode=None):
+    req = urllib.request.Request(url, data=data, method=metode,
+                                 headers={"User-Agent": "informasiserangga-ig-bot"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as err:
+        raise SystemExit(f"HTTP {err.code} dari {url.split('?')[0]}: {err.read().decode()[:500]}")
+
+
+def tulis_keluaran(nama, nilai):
+    f = os.environ.get("GITHUB_OUTPUT")
+    if f:
+        with open(f, "a") as h:
+            h.write(f"{nama}={nilai}\n")
+    print(f"{nama}={nilai}")
+
+
+def siapkan(p):
+    folder = os.path.join(ANTREAN, p["id"]); os.makedirs(folder, exist_ok=True)
+    slides = kartu.buat_slide(p)
+    for i, im in enumerate(slides, 1):
+        im.save(os.path.join(folder, f"slide-{i}.jpg"), "JPEG", quality=90)
+    open(os.path.join(folder, "caption.txt"), "w", encoding="utf-8").write(caption(p))
+    p["jumlah_slide"] = len(slides)
+    json.dump(p, open(os.path.join(folder, "data.json"), "w", encoding="utf-8"),
+              ensure_ascii=False, indent=1)
+
+
+def cmd_cek():
+    feed = ambil_json(FEED)
+    entri = [dari_entri(e) for e in feed["feed"].get("entry", [])]
+    s = muat_status()
+    if s is None:
+        # Jalan pertama: catat semua postingan lama supaya tidak ikut diunggah.
+        s = {"dilihat": {p["id"]: "lama" for p in entri}, "terbit": {}}
+        simpan_status(s)
+        print(f"Jalan pertama: {len(entri)} postingan lama dicatat, tidak ada yang diunggah.")
+        tulis_keluaran("baru", "")
+        return
+    baru = [p for p in sorted(entri, key=lambda x: x["terbit"]) if p["id"] not in s["dilihat"]]
+    for p in baru:
+        siapkan(p)
+        s["dilihat"][p["id"]] = "antre"
+        print(f"Disiapkan: {p['id']} {p['judul']}")
+    simpan_status(s)
+    tulis_keluaran("baru", " ".join(p["id"] for p in baru))
+
+
+def cmd_siapkan(pid):
+    """Siapkan satu postingan tertentu (mis. untuk uji), walau sudah tercatat lama."""
+    feed = ambil_json(FEED)
+    for e in feed["feed"].get("entry", []):
+        p = dari_entri(e)
+        if p["id"] == pid:
+            siapkan(p)
+            s = muat_status() or {"dilihat": {}, "terbit": {}}
+            s["dilihat"][pid] = "antre"; simpan_status(s)
+            print(f"Disiapkan: {pid} {p['judul']}")
+            return
+    raise SystemExit(f"Postingan {pid} tidak ada di {FEED.split('?')[0]} (15 terbaru).")
+
+
+# ---------- Instagram ----------
+def api(jalur, **param):
+    tok = os.environ["IG_TOKEN"]
+    param["access_token"] = tok
+    url = f"https://graph.instagram.com/{VERSI}/{jalur}"
+    return ambil_json(url, data=urllib.parse.urlencode(param).encode(), metode="POST")
+
+
+def api_get(jalur, **param):
+    param["access_token"] = os.environ["IG_TOKEN"]
+    return ambil_json(f"https://graph.instagram.com/{VERSI}/{jalur}?" + urllib.parse.urlencode(param))
+
+
+def tunggu_siap(cid, batas=30):
+    for _ in range(batas):
+        st = api_get(cid, fields="status_code,status").get("status_code")
+        if st == "FINISHED":
+            return
+        if st in ("ERROR", "EXPIRED"):
+            raise SystemExit(f"Wadah {cid} gagal: {st}")
+        time.sleep(5)
+    raise SystemExit(f"Wadah {cid} belum siap setelah {batas * 5} detik")
+
+
+def cmd_terbitkan(pid):
+    s = muat_status()
+    if s and pid in s.get("terbit", {}):
+        print(f"{pid} sudah terbit: {s['terbit'][pid].get('permalink')}. Tidak diunggah lagi.")
+        return
+    folder = os.path.join(ANTREAN, pid)
+    data = json.load(open(os.path.join(folder, "data.json"), encoding="utf-8"))
+    cap = open(os.path.join(folder, "caption.txt"), encoding="utf-8").read()
+    repo, cabang = os.environ["GITHUB_REPOSITORY"], os.environ.get("CABANG", "main")
+    alamat = [f"https://raw.githubusercontent.com/{repo}/{cabang}/antrean/{pid}/slide-{i}.jpg"
+              for i in range(1, data["jumlah_slide"] + 1)]
+    uid = os.environ["IG_USER_ID"]
+    if len(alamat) == 1:
+        cid = api(f"{uid}/media", image_url=alamat[0], caption=cap)["id"]
+    else:
+        anak = []
+        for a in alamat:
+            c = api(f"{uid}/media", image_url=a, is_carousel_item="true")["id"]
+            tunggu_siap(c); anak.append(c)
+        cid = api(f"{uid}/media", media_type="CAROUSEL", children=",".join(anak), caption=cap)["id"]
+    tunggu_siap(cid)
+    hasil = api(f"{uid}/media_publish", creation_id=cid)
+    mid = hasil["id"]
+    link = api_get(mid, fields="permalink").get("permalink", "")
+    s = s or {"dilihat": {}, "terbit": {}}
+    s["dilihat"][pid] = "terbit"
+    s.setdefault("terbit", {})[pid] = {"media_id": mid, "permalink": link,
+                                       "waktu": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
+    if hasil.get("config_issue"):
+        s["terbit"][pid]["catatan"] = hasil["config_issue"]
+    simpan_status(s)
+    print(f"Terbit: {link}")
+    tulis_keluaran("permalink", link)
+
+
+def cmd_segarkan_token():
+    r = ambil_json("https://graph.instagram.com/refresh_access_token?" + urllib.parse.urlencode(
+        {"grant_type": "ig_refresh_token", "access_token": os.environ["IG_TOKEN"]}))
+    keluar = os.environ["IG_TOKEN_OUT"]
+    with open(keluar, "w") as h:
+        h.write(r["access_token"])
+    print(f"Token baru berlaku {int(r.get('expires_in', 0)) // 86400} hari.")
+
+
+if __name__ == "__main__":
+    perintah = sys.argv[1] if len(sys.argv) > 1 else ""
+    if perintah == "cek":
+        cmd_cek()
+    elif perintah == "siapkan":
+        cmd_siapkan(sys.argv[2])
+    elif perintah == "terbitkan":
+        cmd_terbitkan(sys.argv[2])
+    elif perintah == "segarkan-token":
+        cmd_segarkan_token()
+    else:
+        raise SystemExit(__doc__)

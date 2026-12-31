@@ -1,0 +1,159 @@
+name: Instagram
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # tiap jam: cek postingan baru
+    - cron: "40 1 * * 1"   # tiap Senin 08.40 WIB: perbarui token Instagram
+  workflow_dispatch:
+    inputs:
+      perintah:
+        description: "cek = cek feed, siapkan = siapkan satu postingan (isi id), terbitkan = unggah satu postingan (isi id)"
+        type: choice
+        options: [cek, siapkan, terbitkan]
+        default: cek
+      id_postingan:
+        description: "Id postingan Blogger (angka panjang), untuk siapkan/terbitkan"
+        required: false
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: instagram
+  cancel-in-progress: false
+
+env:
+  IG_API_VERSION: ${{ vars.IG_API_VERSION || 'v22.0' }}
+
+jobs:
+  cek:
+    if: >-
+      (github.event_name == 'schedule' && github.event.schedule == '17 * * * *') ||
+      (github.event_name == 'workflow_dispatch' && inputs.perintah != 'terbitkan')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "pillow>=10"
+      - name: Baca feed dan siapkan unggahan
+        id: cek
+        env:
+          PERINTAH: ${{ inputs.perintah }}
+          MASUKAN: ${{ inputs.id_postingan }}
+        run: |
+          if [ "$PERINTAH" = "siapkan" ]; then
+            case "$MASUKAN" in ''|*[!0-9]*) echo "Isi id postingan (angka)"; exit 1;; esac
+            python skrip/ig_bot.py siapkan "$MASUKAN"
+            echo "baru=$MASUKAN" >> "$GITHUB_OUTPUT"
+          else
+            python skrip/ig_bot.py cek
+          fi
+      - name: Simpan antrean ke repo
+        run: |
+          git config user.name "ig-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data antrean
+          git diff --cached --quiet || { git commit -m "Antrean Instagram: ${{ steps.cek.outputs.baru }}"; git pull --rebase -q && git push; }
+      - name: Terbitkan langsung atau minta tinjauan
+        if: steps.cek.outputs.baru != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          MODE: ${{ vars.IG_MODE || 'tinjau' }}
+          CABANG: ${{ github.ref_name }}
+        run: |
+          gh label create antrean-ig --color 17808f --description "Unggahan Instagram menunggu tinjauan" 2>/dev/null || true
+          gh label create terbitkan --color 0f5560 --description "Beri label ini untuk mengunggah ke Instagram" 2>/dev/null || true
+          for pid in ${{ steps.cek.outputs.baru }}; do
+            judul=$(python -c "import json;print(json.load(open('antrean/$pid/data.json'))['judul'])")
+            n=$(python -c "import json;print(json.load(open('antrean/$pid/data.json'))['jumlah_slide'])")
+            if [ "$MODE" = "langsung" ]; then
+              python skrip/ig_bot.py terbitkan "$pid"
+              git add -A data && git commit -m "Terbit di Instagram: $pid" && git pull --rebase -q && git push
+            else
+              {
+                echo "<!-- pid:$pid -->"
+                echo "Postingan baru siap diunggah ke Instagram: **$judul**"
+                echo
+                for i in $(seq 1 "$n"); do
+                  echo "![slide $i](https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/${CABANG}/antrean/$pid/slide-$i.jpg)"
+                done
+                echo
+                echo "Caption:"
+                echo '```'
+                cat "antrean/$pid/caption.txt"
+                echo
+                echo '```'
+                echo
+                echo "Beri label **terbitkan** pada isu ini untuk mengunggahnya. Tutup isu ini kalau tidak ingin diunggah."
+              } > badan.md
+              gh issue create --title "Instagram: $judul" --label antrean-ig --body-file badan.md
+            fi
+          done
+
+  terbitkan:
+    if: >-
+      (github.event_name == 'issues' && github.event.label.name == 'terbitkan' &&
+       contains(github.event.issue.labels.*.name, 'antrean-ig') &&
+       github.event.sender.login == github.repository_owner) ||
+      (github.event_name == 'workflow_dispatch' && inputs.perintah == 'terbitkan')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "pillow>=10"
+      - name: Cari id postingan
+        id: pid
+        env:
+          BADAN: ${{ github.event.issue.body }}
+          MASUKAN: ${{ inputs.id_postingan }}
+        run: |
+          pid="$MASUKAN"
+          if [ -z "$pid" ]; then pid=$(printf '%s' "$BADAN" | grep -o 'pid:[0-9]*' | head -1 | cut -d: -f2); fi
+          case "$pid" in ''|*[!0-9]*) echo "Id postingan tidak ditemukan"; exit 1;; esac
+          echo "pid=$pid" >> "$GITHUB_OUTPUT"
+      - name: Unggah ke Instagram
+        id: unggah
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          CABANG: ${{ github.ref_name }}
+        run: python skrip/ig_bot.py terbitkan "${{ steps.pid.outputs.pid }}"
+      - name: Catat dan tutup isu
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "ig-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A data
+          git diff --cached --quiet || { git commit -m "Terbit di Instagram: ${{ steps.pid.outputs.pid }}"; git pull --rebase -q && git push; }
+          if [ "${{ github.event_name }}" = "issues" ]; then
+            gh issue comment ${{ github.event.issue.number }} --body "Sudah terbit: ${{ steps.unggah.outputs.permalink }}"
+            gh issue close ${{ github.event.issue.number }}
+          fi
+
+  token:
+    if: github.event_name == 'schedule' && github.event.schedule == '40 1 * * 1'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install "pillow>=10"
+      - name: Perbarui token
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_TOKEN_OUT: ${{ runner.temp }}/token
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then echo "::warning::Rahasia GH_PAT belum ada, token tidak diperbarui."; exit 0; fi
+          python skrip/ig_bot.py segarkan-token
+          echo "::add-mask::$(cat "$IG_TOKEN_OUT")"
+          gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$IG_TOKEN_OUT"
+          rm -f "$IG_TOKEN_OUT"
