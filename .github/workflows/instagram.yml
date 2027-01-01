@@ -64,7 +64,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
           MODE: ${{ vars.IG_MODE || 'tinjau' }}
           CABANG: ${{ github.ref_name }}
         run: |
@@ -123,7 +123,7 @@ jobs:
         id: unggah
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
           CABANG: ${{ github.ref_name }}
         run: python skrip/ig_bot.py terbitkan "${{ steps.pid.outputs.pid }}"
       - name: Catat dan tutup isu
@@ -150,7 +150,7 @@ jobs:
       - name: Cek token Instagram (tanpa memposting)
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID }}
         run: python skrip/ig_bot.py periksa
 
   token:
@@ -169,6 +169,7 @@ jobs:
         run: |
           if [ -z "$GH_TOKEN" ]; then echo "::warning::Rahasia GH_PAT belum ada, token tidak diperbarui."; exit 0; fi
           python skrip/ig_bot.py segarkan-token
+          [ -s "$IG_TOKEN_OUT" ] || exit 0
           echo "::add-mask::$(cat "$IG_TOKEN_OUT")"
           gh secret set IG_TOKEN --repo "$GITHUB_REPOSITORY" < "$IG_TOKEN_OUT"
           rm -f "$IG_TOKEN_OUT"

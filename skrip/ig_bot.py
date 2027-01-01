@@ -193,29 +193,49 @@ def cmd_siapkan(pid):
 
 
 # ---------- Instagram ----------
+def token():
+    return os.environ["IG_TOKEN"].strip()
+
+
+def token_facebook():
+    """Token dari login Facebook/pengguna sistem (EAA...) dipakai di graph.facebook.com;
+    token Instagram Login (IG...) dipakai di graph.instagram.com."""
+    return token().startswith("EAA")
+
+
+def basis():
+    host = "graph.facebook.com" if token_facebook() else "graph.instagram.com"
+    return f"https://{host}/{VERSI}"
+
+
 def api(jalur, **param):
-    tok = os.environ["IG_TOKEN"]
-    param["access_token"] = tok
-    url = f"https://graph.instagram.com/{VERSI}/{jalur}"
-    return ambil_json(url, data=urllib.parse.urlencode(param).encode(), metode="POST")
+    param["access_token"] = token()
+    return ambil_json(f"{basis()}/{jalur}", data=urllib.parse.urlencode(param).encode(), metode="POST")
 
 
 def api_get(jalur, **param):
-    param["access_token"] = os.environ["IG_TOKEN"]
-    return ambil_json(f"https://graph.instagram.com/{VERSI}/{jalur}?" + urllib.parse.urlencode(param))
+    param["access_token"] = token()
+    return ambil_json(f"{basis()}/{jalur}?" + urllib.parse.urlencode(param))
 
 
 def id_pengguna():
     uid = os.environ.get("IG_USER_ID", "").strip()
     if uid:
         return uid
+    if token_facebook():
+        raise SystemExit("Token Facebook (EAA...) perlu IG_USER_ID (variabel atau rahasia repo).")
     return str(api_get("me", fields="user_id,username")["user_id"])
 
 
 def cmd_periksa():
-    me = api_get("me", fields="user_id,username,account_type")
-    print(f"Token berlaku untuk @{me.get('username')} (jenis akun: {me.get('account_type', '?')}).")
-    uid = os.environ.get("IG_USER_ID", "").strip() or str(me["user_id"])
+    if token_facebook():
+        uid = id_pengguna()
+        akun = api_get(uid, fields="username,name")
+        print(f"Token (jenis Facebook) bisa membaca akun Instagram @{akun.get('username')}.")
+    else:
+        me = api_get("me", fields="user_id,username,account_type")
+        print(f"Token (jenis Instagram) berlaku untuk @{me.get('username')} (jenis akun: {me.get('account_type', '?')}).")
+        uid = os.environ.get("IG_USER_ID", "").strip() or str(me["user_id"])
     try:
         kuota = api_get(f"{uid}/content_publishing_limit", fields="quota_usage,config")
         print(f"Kuota unggah 24 jam: {json.dumps(kuota.get('data', kuota))}")
@@ -270,6 +290,9 @@ def cmd_terbitkan(pid):
 
 
 def cmd_segarkan_token():
+    if token_facebook():
+        print("Token jenis Facebook (pengguna sistem) tidak perlu diperbarui.")
+        return
     r = ambil_json("https://graph.instagram.com/refresh_access_token?" + urllib.parse.urlencode(
         {"grant_type": "ig_refresh_token", "access_token": os.environ["IG_TOKEN"]}))
     keluar = os.environ["IG_TOKEN_OUT"]
