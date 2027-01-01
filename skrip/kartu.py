@@ -53,7 +53,10 @@ def sampul(p, total):
     for ln in wrap(d, p["judul"], ft, W-140)[:5]:
         d.text((70, y), ln, font=ft, fill=INK); y += 84
     y += 30; fr = f(F_R, 36)
-    for ln in wrap(d, p["pembuka"], fr, W-140)[:4]:
+    teks = p["pembuka"]
+    while len(wrap(d, teks, fr, W-140)) > 4 and ". " in teks.rstrip(". "):
+        teks = teks.rstrip(". ").rsplit(". ", 1)[0] + "."   # buang kalimat terakhir, jangan potong di tengah
+    for ln in wrap(d, teks, fr, W-140)[:4]:
         d.text((70, y), ln, font=fr, fill=MUTED); y += 50
     if total > 1:
         d.text((70, H-170), "Geser untuk ringkasannya  →", font=f(F_S, 34), fill=TEAL)
