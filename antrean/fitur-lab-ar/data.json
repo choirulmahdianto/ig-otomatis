@@ -1,0 +1,31 @@
+{
+ "label": "Fitur situs",
+ "kepala": "Fitur situs",
+ "subkepala": "Informasi Serangga",
+ "id": "fitur-lab-ar",
+ "judul": "Lab AR Serangga: bedah belalang dalam 3D, langsung di HP",
+ "pembuka": "Ketuk bagian tubuh belalang untuk melihat nama dan fungsinya, lalu pindah ke organ dalamnya.",
+ "geser": "Geser untuk isinya",
+ "slide_isi": [
+  {
+   "judul": "Yang bisa dilakukan",
+   "butir": [
+    "Ketuk bagian tubuh untuk melihat nama dan fungsinya.",
+    "Pindah dari tubuh luar ke organ dalam.",
+    "Putar dan perbesar modelnya.",
+    "Coba tab Kuis."
+   ]
+  },
+  {
+   "judul": "Mode AR",
+   "butir": [
+    "AR di Meja: untuk Chrome di Android yang mendukung ARCore.",
+    "Di perangkat lain, pakai Kamera AR.",
+    "Lanjutkan ke Lab AR 6 Ordo & Metamorfosis 3D."
+   ],
+   "catatan": "Menu Lab AR Serangga di informasiserangga.com: tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

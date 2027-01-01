@@ -1,0 +1,33 @@
+{
+ "id": "fitur-pengendalian-hama",
+ "label": "Fitur situs",
+ "kepala": "Fitur situs",
+ "subkepala": "Informasi Serangga",
+ "judul": "Pengendalian Hama: 145 profil hama dan pilihan pengendaliannya",
+ "pembuka": "Satu halaman untuk tiap hama, lengkap dengan rujukannya, dan dikelompokkan menurut komoditas.",
+ "geser": "Geser untuk isinya",
+ "slide_isi": [
+  {
+   "judul": "Pilihan pengendalian",
+   "butir": [
+    "Kultur teknis",
+    "Fisik dan mekanis",
+    "Hayati",
+    "Semiokimia dan perangkap",
+    "Kimiawi",
+    "Rujukan untuk tiap profil"
+   ]
+  },
+  {
+   "judul": "Cara memakai",
+   "butir": [
+    "Pilih komoditas, misalnya kopi, kakao, atau teh.",
+    "Buka profil hamanya dan baca pilihan pengendaliannya.",
+    "Lanjutkan ke hama lain pada komoditas yang sama."
+   ],
+   "catatan": "Menu Pengendalian Hama di informasiserangga.com: tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

@@ -47,8 +47,8 @@ def sampul(p, total):
     lab = f(F_S, 32); tw = d.textlength(p["label"].upper(), font=lab)
     d.rounded_rectangle([70, 90, 70+tw+48, 150], radius=30, fill=TEAL)
     d.text((94, 120), p["label"].upper(), font=lab, fill="white", anchor="lm")
-    d.text((70, 250), "Artikel baru", font=f(F_B, 56), fill=TEAL_D)
-    d.text((70, 322), "di situs Informasi Serangga", font=f(F_R, 36), fill=TEAL_D)
+    d.text((70, 250), p.get("kepala", "Artikel baru"), font=f(F_B, 56), fill=TEAL_D)
+    d.text((70, 322), p.get("subkepala", "di situs Informasi Serangga"), font=f(F_R, 36), fill=TEAL_D)
     y = 490; ft = f(F_B, 68)
     for ln in wrap(d, p["judul"], ft, W-140)[:5]:
         d.text((70, y), ln, font=ft, fill=INK); y += 84
@@ -59,7 +59,7 @@ def sampul(p, total):
     for ln in wrap(d, teks, fr, W-140)[:4]:
         d.text((70, y), ln, font=fr, fill=MUTED); y += 50
     if total > 1:
-        d.text((70, H-170), "Geser untuk ringkasannya  →", font=f(F_S, 34), fill=TEAL)
+        d.text((70, H-170), p.get("geser", "Geser untuk ringkasannya") + "  →", font=f(F_S, 34), fill=TEAL)
     else:
         d.rounded_rectangle([70, H-290, W-70, H-150], radius=24, fill=TEAL_L)
         d.text((100, H-220), "Baca selengkapnya: tautan di bio", font=f(F_S, 38), fill=TEAL_D, anchor="lm")
@@ -92,6 +92,10 @@ AJAKAN = "Tulisan lengkap dan daftar pustaka: tautan di bio @informasiserangga"
 
 def buat_slide(p):
     """p: dict judul, label, pembuka, isi (list), ringkasan (list). Hasil: list Image."""
+    if p.get("slide_isi"):  # konten khusus (fitur situs, istilah): slide ditulis tangan
+        rencana = [(s["judul"], s["butir"], s.get("catatan")) for s in p["slide_isi"]]
+        total = 1 + len(rencana)
+        return [sampul(p, total)] + [daftar(n, total, *r) for n, r in enumerate(rencana, 2)]
     isi = p.get("isi") or []
     ketiga = None
     if p.get("ringkasan"): ketiga = ("Ringkasan", p["ringkasan"])

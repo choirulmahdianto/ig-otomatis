@@ -1,0 +1,31 @@
+{
+ "id": "fitur-kartu-ar",
+ "label": "Fitur situs",
+ "kepala": "Fitur situs",
+ "subkepala": "Informasi Serangga",
+ "judul": "Kartu AR Serangga: pindai QR, lihat serangganya dalam 3D",
+ "pembuka": "Arahkan kamera HP ke kode QR di kartu, dan model 3D serangganya terbuka di situs Informasi Serangga.",
+ "geser": "Geser untuk cara memakainya",
+ "slide_isi": [
+  {
+   "judul": "Cara memakai",
+   "butir": [
+    "Pindai kode QR di kartu dengan kamera HP.",
+    "Halaman Kartu AR di informasiserangga.com terbuka.",
+    "Putar dan perbesar model 3D serangganya.",
+    "Pada 11 kartu, Anda diajak menebak ordonya lebih dulu."
+   ]
+  },
+  {
+   "judul": "Isi kartunya",
+   "butir": [
+    "16 kartu, dan 13 di antaranya membuka model 3D.",
+    "Ada penggerek buah kopi, lalat buah, walang sangit, dan nyamuk demam berdarah.",
+    "Ada juga laba-laba dan kaki seribu, untuk belajar membedakan serangga dari yang bukan serangga."
+   ],
+   "catatan": "Menu Lab AR Serangga > Kartu AR (Pindai QR): tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

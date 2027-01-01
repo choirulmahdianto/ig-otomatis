@@ -1,0 +1,11 @@
+Fitur situs: Lab AR Serangga
+
+Belajar bagian tubuh serangga dengan model 3D belalang. Ketuk bagian tubuhnya untuk melihat nama dan fungsinya, lalu pindah ke organ dalamnya. Modelnya bisa diputar dan diperbesar, dan ada tab Kuis.
+
+Di Chrome pada Android yang mendukung ARCore, pakai mode AR di Meja untuk menaruh belalangnya di atas meja. Di perangkat lain, pakai Kamera AR.
+
+Setelah itu, lanjutkan ke Lab AR 6 Ordo & Metamorfosis 3D.
+
+Buka menu Lab AR Serangga di informasiserangga.com (tautan di bio).
+
+#augmentedreality #mediabelajar #belajarserangga #informasiserangga #serangga

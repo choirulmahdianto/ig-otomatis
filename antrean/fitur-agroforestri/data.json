@@ -1,0 +1,31 @@
+{
+ "label": "Fitur situs",
+ "kepala": "Fitur situs",
+ "subkepala": "Informasi Serangga",
+ "id": "fitur-agroforestri",
+ "judul": "Kesesuaian Agroforestri: tanaman apa yang cocok untuk lahan Anda?",
+ "pembuka": "Pilih titik di peta, dan alat ini menyaring tanaman perkebunan, pohon hutan, tanaman pangan, dan hortikultura yang sesuai.",
+ "geser": "Geser untuk isinya",
+ "slide_isi": [
+  {
+   "judul": "Yang bisa dilakukan",
+   "butir": [
+    "Pilih lokasi lewat nama kecamatan atau peta.",
+    "Lihat proyeksi iklim 2030 sampai 2049.",
+    "Susun tanaman per strata tajuk.",
+    "Hitung perkiraan untung rugi dan karbon."
+   ]
+  },
+  {
+   "judul": "Untuk tiap tanaman",
+   "butir": [
+    "Peringkat kesesuaian dan label konservasi tinggi.",
+    "Label kekuatan bukti dari riset agroforestri.",
+    "Hama yang perlu dipantau dan serangga bermanfaat."
+   ],
+   "catatan": "Hasilnya penapisan awal. Menu Agroforestri: tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

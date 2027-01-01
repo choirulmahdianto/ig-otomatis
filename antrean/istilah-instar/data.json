@@ -1,0 +1,28 @@
+{
+ "label": "Istilah serangga",
+ "kepala": "Kenali istilah",
+ "subkepala": "dari Kamus Istilah Serangga",
+ "geser": "Geser untuk penjelasannya",
+ "id": "istilah-instar",
+ "judul": "Instar: hitungan tahap tumbuh serangga muda",
+ "pembuka": "Ulat tidak langsung besar. Ia tumbuh bertahap, dan tiap tahapnya punya nama.",
+ "slide_isi": [
+  {
+   "judul": "Apa itu instar",
+   "butir": [
+    "Tahap pertumbuhan di antara dua kali ganti kulit.",
+    "Larva yang baru menetas disebut instar pertama.",
+    "Setelah ganti kulit pertama, ia menjadi instar kedua, dan seterusnya."
+   ]
+  },
+  {
+   "judul": "Perlu diingat",
+   "butir": [
+    "Jumlah instar umumnya tetap untuk tiap spesies."
+   ],
+   "catatan": "Lihat juga stadium dan ekdisis di Kamus Istilah Serangga: tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

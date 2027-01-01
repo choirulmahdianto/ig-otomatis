@@ -1,0 +1,30 @@
+{
+ "id": "istilah-feromon",
+ "label": "Istilah serangga",
+ "kepala": "Kenali istilah",
+ "subkepala": "dari Kamus Istilah Serangga",
+ "judul": "Feromon: bahasa kimia serangga",
+ "pembuka": "Banyak serangga berkomunikasi lewat zat kimia. Zat yang mereka pakai untuk itu disebut feromon.",
+ "geser": "Geser untuk penjelasannya",
+ "slide_isi": [
+  {
+   "judul": "Apa itu feromon",
+   "butir": [
+    "Senyawa kimia yang dilepaskan seekor hewan.",
+    "Memengaruhi perilaku atau fisiologi individu lain dari spesies yang sama."
+   ]
+  },
+  {
+   "judul": "Untuk apa dipakai",
+   "butir": [
+    "Menarik pasangan.",
+    "Menandai jejak.",
+    "Berkumpul.",
+    "Memberi tanda bahaya."
+   ],
+   "catatan": "Lihat juga feromon seks, feromon jejak, dan semiokimia di Kamus Istilah Serangga: tautan di bio"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

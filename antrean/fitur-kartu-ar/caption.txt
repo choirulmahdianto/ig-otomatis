@@ -1,0 +1,9 @@
+Fitur situs: Kartu AR Serangga
+
+Arahkan kamera HP ke kode QR di kartu, dan model 3D serangganya terbuka di informasiserangga.com. Modelnya bisa diputar dan diperbesar.
+
+Ada 16 kartu, dan 13 di antaranya membuka model 3D, dari kumbang koksi, penggerek buah kopi, dan lalat buah sampai nyamuk demam berdarah. Pada 11 kartu, Anda diajak menebak ordonya lebih dulu. Kartu laba-laba dan kaki seribu melatih membedakan serangga dari yang bukan serangga.
+
+Buka menu Lab AR Serangga, lalu Kartu AR (Pindai QR), di informasiserangga.com (tautan di bio).
+
+#augmentedreality #mediabelajar #belajarserangga #informasiserangga #serangga

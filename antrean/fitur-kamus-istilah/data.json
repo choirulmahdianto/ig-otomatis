@@ -1,0 +1,30 @@
+{
+ "label": "Fitur situs",
+ "kepala": "Fitur situs",
+ "subkepala": "Informasi Serangga",
+ "id": "fitur-kamus-istilah",
+ "judul": "Kamus Istilah Serangga: 6.013 istilah dalam bahasa Indonesia",
+ "pembuka": "Bingung dengan istilah seperti elitra, instar, atau feromon? Cari artinya di Kamus Istilah Serangga.",
+ "geser": "Geser untuk isinya",
+ "slide_isi": [
+  {
+   "judul": "Isi kamusnya",
+   "butir": [
+    "6.013 istilah serangga dan entomologi.",
+    "Anatomi, fisiologi, taksonomi, perilaku, ekologi, hama, dan kesehatan.",
+    "16 kategori, dari Anatomi & Morfologi sampai Hama & Pengendalian."
+   ]
+  },
+  {
+   "judul": "Cara memakai",
+   "butir": [
+    "Ketik istilahnya di kotak pencarian.",
+    "Atau telusuri indeks A sampai Z.",
+    "Tiap istilah menautkan istilah terkait di bagian Lihat juga."
+   ],
+   "catatan": "Buka dari informasiserangga.com: tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}

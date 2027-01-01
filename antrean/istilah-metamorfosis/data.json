@@ -1,0 +1,31 @@
+{
+ "id": "istilah-metamorfosis",
+ "label": "Istilah serangga",
+ "kepala": "Kenali istilah",
+ "subkepala": "dari Kamus Istilah Serangga",
+ "judul": "Holometabola dan Hemimetabola: dua cara serangga tumbuh dewasa",
+ "pembuka": "Sebagian serangga berganti rupa total lewat tahap pupa, sebagian lagi tumbuh bertahap. Dua istilah ini membedakannya.",
+ "geser": "Geser untuk penjelasannya",
+ "slide_isi": [
+  {
+   "judul": "Holometabola",
+   "butir": [
+    "Metamorfosis sempurna: telur, larva, pupa, lalu imago.",
+    "Larva sangat berbeda bentuk dan makanannya dari dewasa.",
+    "Tubuhnya dirombak total di dalam pupa.",
+    "Contoh: kumbang, kupu-kupu, lalat, lebah, semut, dan tawon."
+   ]
+  },
+  {
+   "judul": "Hemimetabola",
+   "butir": [
+    "Metamorfosis tidak sempurna: telur, nimfa, lalu imago, tanpa tahap pupa.",
+    "Nimfa mirip dewasa, tetapi sayap dan alat kelaminnya belum berkembang.",
+    "Contoh: belalang, kecoa, kepik, dan capung."
+   ],
+   "catatan": "6.013 istilah lain ada di Kamus Istilah Serangga: tautan di bio @informasiserangga"
+  }
+ ],
+ "jumlah_slide": 3,
+ "url": "https://www.informasiserangga.com/"
+}
