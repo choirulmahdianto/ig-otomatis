@@ -43,9 +43,10 @@ class Pengurai(HTMLParser):
         if tag in ("p", "h2", "li"):
             self._tag, self._buf = tag, []
         elif tag == "tr":
-            self._baris = []
+            self._baris, self._kepala = [], False
         elif tag in ("td", "th") and self._baris is not None:
             self._dalam_sel, self._sel = True, []
+            if tag == "th": self._kepala = True
 
     def handle_endtag(self, tag):
         if tag in ("td", "th") and self._dalam_sel:
@@ -54,7 +55,7 @@ class Pengurai(HTMLParser):
         if tag == "tr" and self._baris is not None:
             b, self._baris = self._baris, None
             if (self._h2_kini.startswith("cocokkan gejala") and len(b) >= 2 and b[0] and b[1]
-                    and b[0].lower() not in ("yang terlihat", "gejala")):
+                    and not self._kepala and not b[1].lower().startswith("dugaan")):
                 gejala = re.split(r"(?<=[.!?])\s+", b[0])[0].rstrip(".")
                 self.gejala.append(f"{b[1]}: {gejala[0].lower() + gejala[1:]}")
             return
@@ -113,16 +114,20 @@ def dari_entri(e):
             "gejala": p.gejala[:6], "istilah": p.istilah[:6]}
 
 
-def tagar(labels):
-    out = []
+def tagar(labels, maks=5):
+    """Paling banyak 5 tagar: 3 dari label postingan, lalu #informasiserangga dan #serangga."""
+    dari_label = []
     for l in labels:
         t = "#" + re.sub(r"[^0-9a-z]", "", l.lower())
-        if len(t) > 2 and t not in out:
-            out.append(t)
-    for t in TAGAR_TETAP:
+        if len(t) > 2 and t not in dari_label and t not in TAGAR_TETAP:
+            dari_label.append(t)
+    out = dari_label[:maks - 2] + ["#informasiserangga", "#serangga"]
+    for t in TAGAR_TETAP + dari_label[maks - 2:]:
+        if len(out) >= maks:
+            break
         if t not in out:
             out.append(t)
-    return out[:10]
+    return out[:maks]
 
 
 def caption(p):
