@@ -97,6 +97,28 @@ jobs:
             fi
           done
 
+      - name: Unggah postingan terjadwal yang waktunya tiba
+        id: jadwal
+        if: github.event_name == 'schedule' || inputs.perintah == 'cek'
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID || vars.IG_USER_ID || '17841410608223340' }}
+          CABANG: ${{ github.ref_name }}
+        run: python skrip/ig_bot.py jadwal
+      - name: Catat postingan terjadwal dan tutup isunya
+        if: steps.jadwal.outputs.pid != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PID: ${{ steps.jadwal.outputs.pid }}
+          LINK: ${{ steps.jadwal.outputs.permalink }}
+        run: |
+          git add -A data
+          git diff --cached --quiet || { git commit -m "Terbit terjadwal di Instagram: $PID"; git pull --rebase -q && git push; }
+          for n in $(gh issue list --state open --label antrean-ig --json number,body --jq ".[] | select(.body | contains(\"pid:$PID \")) | .number"); do
+            gh issue comment "$n" --body "Sudah terbit sesuai jadwal: $LINK"
+            gh issue close "$n"
+          done
+
   terbitkan:
     if: >-
       (github.event_name == 'issues' && github.event.label.name == 'terbitkan' &&

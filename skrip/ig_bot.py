@@ -289,6 +289,30 @@ def cmd_terbitkan(pid):
     tulis_keluaran("permalink", link)
 
 
+JADWAL = os.path.join(os.path.dirname(STATUS), "jadwal.json")
+
+
+def cmd_jadwal():
+    """Unggah satu postingan terjadwal yang waktunya sudah tiba (paling banyak satu per jalan)."""
+    if not os.path.exists(JADWAL):
+        print("Belum ada jadwal."); return
+    daftar = json.load(open(JADWAL, encoding="utf-8"))
+    s = muat_status() or {}
+    terbit = s.get("terbit", {})
+    kini = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    for j in sorted(daftar, key=lambda x: x["waktu"]):
+        if j["id"] in terbit:
+            continue
+        if j["waktu"] <= kini:
+            print(f"Jadwal {j['waktu']} tiba untuk {j['id']}.")
+            cmd_terbitkan(j["id"])
+            tulis_keluaran("pid", j["id"])
+        else:
+            print(f"Berikutnya: {j['id']} pada {j['waktu']}.")
+        return
+    print("Semua jadwal sudah terbit.")
+
+
 def cmd_segarkan_token():
     if token_facebook():
         print("Token jenis Facebook (pengguna sistem) tidak perlu diperbarui.")
@@ -309,6 +333,8 @@ if __name__ == "__main__":
         cmd_siapkan(sys.argv[2])
     elif perintah == "terbitkan":
         cmd_terbitkan(sys.argv[2])
+    elif perintah == "jadwal":
+        cmd_jadwal()
     elif perintah == "periksa":
         cmd_periksa()
     elif perintah == "segarkan-token":
