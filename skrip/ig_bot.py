@@ -31,29 +31,49 @@ LEWATI_H2 = ("daftar pustaka", "referensi", "rujukan", "sumber")
 
 # ---------- membaca isi postingan ----------
 class Pengurai(HTMLParser):
-    """Ambil paragraf pertama, subjudul h2, dan daftar di bawah h2 'Ringkasan'."""
+    """Ambil paragraf pertama, subjudul h2, daftar di bawah h2 'Ringkasan' dan 'Istilah',
+    serta baris tabel di bawah h2 'Cocokkan gejala' (kolom 1 gejala, kolom 2 dugaan hama)."""
     def __init__(self):
         super().__init__()
-        self.paragraf, self.h2, self.ringkasan = [], [], []
-        self._tag, self._buf, self._h2_kini, self._dalam_li = None, [], "", False
+        self.paragraf, self.h2, self.ringkasan, self.istilah, self.gejala = [], [], [], [], []
+        self._tag, self._buf, self._h2_kini = None, [], ""
+        self._sel, self._baris, self._dalam_sel = [], None, False
 
     def handle_starttag(self, tag, attrs):
         if tag in ("p", "h2", "li"):
             self._tag, self._buf = tag, []
+        elif tag == "tr":
+            self._baris = []
+        elif tag in ("td", "th") and self._baris is not None:
+            self._dalam_sel, self._sel = True, []
 
     def handle_endtag(self, tag):
+        if tag in ("td", "th") and self._dalam_sel:
+            self._baris.append(re.sub(r"\s+", " ", "".join(self._sel)).strip()); self._dalam_sel = False
+            return
+        if tag == "tr" and self._baris is not None:
+            b, self._baris = self._baris, None
+            if (self._h2_kini.startswith("cocokkan gejala") and len(b) >= 2 and b[0] and b[1]
+                    and b[0].lower() not in ("yang terlihat", "gejala")):
+                gejala = re.split(r"(?<=[.!?])\s+", b[0])[0].rstrip(".")
+                self.gejala.append(f"{b[1]}: {gejala[0].lower() + gejala[1:]}")
+            return
         if tag != self._tag:
             return
         teks = re.sub(r"\s+", " ", "".join(self._buf)).strip()
         if tag == "p" and teks and not self.h2:
             self.paragraf.append(teks)
         elif tag == "h2" and teks:
-            self.h2.append(teks); self._h2_kini = teks.lower()
+            self.h2.append(teks); self._h2_kini = bersih_h2(teks).lower()
         elif tag == "li" and teks and self._h2_kini.startswith("ringkasan"):
             self.ringkasan.append(teks)
+        elif tag == "li" and teks and self._h2_kini.startswith("istilah"):
+            self.istilah.append(teks)
         self._tag = None
 
     def handle_data(self, data):
+        if self._dalam_sel:
+            self._sel.append(data)
         if self._tag:
             self._buf.append(data)
 
@@ -89,7 +109,8 @@ def dari_entri(e):
     return {"id": pid, "judul": judul, "url": url, "label_semua": label,
             "label": label[0] if label else "Artikel",
             "terbit": e["published"]["$t"], "pembuka": pembuka,
-            "isi": h2[:6], "ringkasan": p.ringkasan[:6]}
+            "isi": h2[:6], "ringkasan": p.ringkasan[:6],
+            "gejala": p.gejala[:6], "istilah": p.istilah[:6]}
 
 
 def tagar(labels):
@@ -329,8 +350,9 @@ if __name__ == "__main__":
     perintah = sys.argv[1] if len(sys.argv) > 1 else ""
     if perintah == "cek":
         cmd_cek()
-    elif perintah == "siapkan":
-        cmd_siapkan(sys.argv[2])
+    elif perintah in ("siapkan", "perbarui"):
+        for pid in sys.argv[2:]:
+            cmd_siapkan(pid)
     elif perintah == "terbitkan":
         cmd_terbitkan(sys.argv[2])
     elif perintah == "jadwal":

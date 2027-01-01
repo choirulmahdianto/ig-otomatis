@@ -9,7 +9,7 @@ on:
       perintah:
         description: "cek = cek feed, siapkan = siapkan satu postingan (isi id), terbitkan = unggah satu postingan (isi id), periksa = cek token tanpa memposting"
         type: choice
-        options: [cek, siapkan, terbitkan, periksa]
+        options: [cek, siapkan, perbarui, terbitkan, periksa]
         default: cek
       id_postingan:
         description: "Id postingan Blogger (angka panjang), untuk siapkan/terbitkan"
@@ -49,6 +49,9 @@ jobs:
             case "$MASUKAN" in ''|*[!0-9]*) echo "Isi id postingan (angka)"; exit 1;; esac
             python skrip/ig_bot.py siapkan "$MASUKAN"
             echo "baru=$MASUKAN" >> "$GITHUB_OUTPUT"
+          elif [ "$PERINTAH" = "perbarui" ]; then
+            case "$MASUKAN" in ''|*[!0-9\ ]*) echo "Isi id postingan (angka, pisahkan dengan spasi)"; exit 1;; esac
+            python skrip/ig_bot.py perbarui $MASUKAN
           else
             python skrip/ig_bot.py cek
           fi

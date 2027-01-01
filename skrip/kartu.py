@@ -92,10 +92,14 @@ AJAKAN = "Tulisan lengkap dan daftar pustaka: tautan di bio @informasiserangga"
 
 def buat_slide(p):
     """p: dict judul, label, pembuka, isi (list), ringkasan (list). Hasil: list Image."""
-    isi, ring = p.get("isi") or [], p.get("ringkasan") or []
+    isi = p.get("isi") or []
+    ketiga = None
+    if p.get("ringkasan"): ketiga = ("Ringkasan", p["ringkasan"])
+    elif p.get("gejala"): ketiga = ("Kenali dari gejalanya", p["gejala"])
+    elif p.get("istilah"): ketiga = ("Istilah penting", p["istilah"])
     rencana = []
-    if len(isi) >= 2: rencana.append(("Isi tulisan", isi, None if ring else AJAKAN))
-    if ring: rencana.append(("Ringkasan", ring, AJAKAN))
+    if len(isi) >= 2: rencana.append(("Isi tulisan", isi, None if ketiga else AJAKAN))
+    if ketiga: rencana.append((ketiga[0], ketiga[1], AJAKAN))
     total = 1 + len(rencana)
     out = [sampul(p, total)]
     for n, (jd, butir, cat) in enumerate(rencana, 2):
