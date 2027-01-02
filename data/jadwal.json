@@ -22,5 +22,65 @@
   "waktu": "2027-01-03T12:00:00Z",
   "wib": "Min 3 Jan 19.00",
   "judul": "Kunci determinasi ordo"
+ },
+ {
+  "id": "istilah-metamorfosis",
+  "waktu": "2027-01-04T05:00:00Z",
+  "wib": "Sen 4 Jan 12.00",
+  "judul": "Holometabola dan Hemimetabola: dua cara serangga tumbuh dewasa"
+ },
+ {
+  "id": "fitur-kartu-ar",
+  "waktu": "2027-01-04T12:00:00Z",
+  "wib": "Sen 4 Jan 19.00",
+  "judul": "Kartu AR Serangga: pindai QR, lihat serangganya dalam 3D"
+ },
+ {
+  "id": "istilah-feromon",
+  "waktu": "2027-01-05T05:00:00Z",
+  "wib": "Sel 5 Jan 12.00",
+  "judul": "Feromon: bahasa kimia serangga"
+ },
+ {
+  "id": "fitur-pengendalian-hama",
+  "waktu": "2027-01-05T12:00:00Z",
+  "wib": "Sel 5 Jan 19.00",
+  "judul": "Pengendalian Hama: 145 profil hama dan pilihan pengendaliannya"
+ },
+ {
+  "id": "istilah-parasitoid",
+  "waktu": "2027-01-06T05:00:00Z",
+  "wib": "Rab 6 Jan 12.00",
+  "judul": "Parasitoid: musuh alami yang tumbuh di dalam hama"
+ },
+ {
+  "id": "fitur-kamus-istilah",
+  "waktu": "2027-01-06T12:00:00Z",
+  "wib": "Rab 6 Jan 19.00",
+  "judul": "Kamus Istilah Serangga: 6.013 istilah dalam bahasa Indonesia"
+ },
+ {
+  "id": "istilah-instar",
+  "waktu": "2027-01-07T05:00:00Z",
+  "wib": "Kam 7 Jan 12.00",
+  "judul": "Instar: hitungan tahap tumbuh serangga muda"
+ },
+ {
+  "id": "fitur-lab-ar",
+  "waktu": "2027-01-07T12:00:00Z",
+  "wib": "Kam 7 Jan 19.00",
+  "judul": "Lab AR Serangga: bedah belalang dalam 3D, langsung di HP"
+ },
+ {
+  "id": "istilah-predator",
+  "waktu": "2027-01-08T05:00:00Z",
+  "wib": "Jum 8 Jan 12.00",
+  "judul": "Predator: pemangsa yang membantu petani"
+ },
+ {
+  "id": "fitur-agroforestri",
+  "waktu": "2027-01-08T12:00:00Z",
+  "wib": "Jum 8 Jan 19.00",
+  "judul": "Kesesuaian Agroforestri: tanaman apa yang cocok untuk lahan Anda?"
  }
 ]
