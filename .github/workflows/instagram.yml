@@ -3,6 +3,7 @@ name: Instagram
 on:
   schedule:
     - cron: "17 * * * *"   # tiap jam: cek postingan baru
+    - cron: "3,33 5,6,12,13 * * *"   # tambahan sekitar 12.00 dan 19.00 WIB, karena jadwal GitHub kadang terlambat atau terlewat
     - cron: "40 1 * * 1"   # tiap Senin 08.40 WIB: perbarui token Instagram
   workflow_dispatch:
     inputs:
@@ -31,7 +32,7 @@ env:
 jobs:
   cek:
     if: >-
-      (github.event_name == 'schedule' && github.event.schedule == '17 * * * *') ||
+      (github.event_name == 'schedule' && github.event.schedule != '40 1 * * 1') ||
       (github.event_name == 'workflow_dispatch' && inputs.perintah != 'terbitkan' && inputs.perintah != 'periksa')
     runs-on: ubuntu-latest
     steps:
